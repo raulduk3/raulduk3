@@ -1,0 +1,76 @@
+// Zed, ported from the VS Code setup. Linked into ~/.config/zed by install.sh.
+// Projects live on our-lady: open one with cmd-shift-p "projects: open remote",
+// ctrl-cmd-s, or `rz dev/dev-platform` in a terminal. Language servers, terminals,
+// tasks and agents then all run on our-lady, under its hooks and skills.
+{
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "vim_mode": true,
+  "base_keymap": "VSCode",
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    },
+    "codex-acp": {
+      "type": "registry"
+    },
+    "github-copilot-cli": {
+      "type": "registry"
+    }
+  },
+  "ssh_connections": [
+    {
+      "host": "our-lady-away",
+      "nickname": "our-lady",
+      "projects": [
+        { "paths": ["/home/ra/dev/dev-platform"] },
+        { "paths": ["/home/ra/companies/airlogic/code/airlogic-chicago"] },
+        { "paths": ["/home/ra/dev/our-lady"] },
+        { "paths": ["/home/ra/journal"] }
+      ]
+    }
+  ],
+
+  // look
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "Ra Dark"
+  },
+  "ui_font_size": 15,
+  "buffer_font_family": "Fira Code",
+  "buffer_font_size": 14,
+  "terminal": {
+    "font_family": "Fira Code",
+    "font_size": 14
+  },
+  "minimap": { "show": "never" },
+  "indent_guides": { "enabled": false },
+  "sticky_scroll": { "enabled": false },
+  "show_whitespaces": "all",
+  "soft_wrap": "none",
+
+  // editing
+  "format_on_save": "off",
+  "edit_predictions": {
+    "provider": "copilot"
+  },
+  "languages": {
+    "Plain Text": { "show_edit_predictions": false },
+    "Git Commit": { "show_edit_predictions": false }
+  },
+  "file_types": {
+    "HTML": ["*.tera", "*.ejs"]
+  },
+  "auto_install_extensions": {
+    "html": true,
+    "toml": true,
+    "dockerfile": true,
+    "make": true,
+    "sql": true,
+    "latex": true,
+    "ruff": true,
+    "git-firefly": true
+  }
+}

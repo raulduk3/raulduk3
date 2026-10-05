@@ -1,0 +1,25 @@
+" For a machine that has only Vim. The same keys as nvim/init.lua, nothing fetched.
+set nocompatible encoding=utf-8
+syntax on
+filetype plugin indent on
+set number cursorline laststatus=0 signcolumn=yes scrolloff=999 splitright splitbelow
+set autoindent noexpandtab tabstop=4 shiftwidth=4
+set nobackup nowritebackup updatetime=300
+set ignorecase smartcase incsearch hlsearch
+set wildmenu wildmode=longest:full,full
+set clipboard+=unnamed
+if has('termguicolors') | set termguicolors | endif
+silent! colorscheme my-scheme
+
+nnoremap <A-j> :m .+1<CR>==
+nnoremap <A-k> :m .-2<CR>==
+vnoremap <A-j> :m '>+1<CR>gv=gv
+vnoremap <A-k> :m '<-2<CR>gv=gv
+nnoremap ,m :tabn<CR>
+nnoremap ,n :tabp<CR>
+nnoremap ,. :bn<CR>
+nnoremap ,, :bp<CR>
+nnoremap ,q :qa!<CR>
+nnoremap ,d :Lexplore!<CR>
+nnoremap ,p :find<Space>
+set path+=**

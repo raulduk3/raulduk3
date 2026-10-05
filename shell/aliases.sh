@@ -1,0 +1,28 @@
+# Shortcuts, the same on every machine. Works in bash and zsh. install.sh adds the
+# one line to the shell's rc file that reads this.
+alias c="clear; clear"
+alias p3="python3"
+alias g="git"
+alias gs="git status"
+alias ga="git add"
+alias gc="git add -A; git commit -a -m"
+alias gr="git rebase"
+alias gcl="git clone"
+alias gb="git branch"
+alias gbd="git branch -d"
+alias gco="git checkout"
+alias gp="git push"
+alias gl="git log"
+alias glgg="git log --graph --oneline --all --decorate --color"
+if command -v nvim >/dev/null 2>&1; then alias v="nvim"; alias vim="nvim"; fi
+if [ "$(uname)" = Linux ]; then alias ls="ls --color=auto"; alias grep="grep --color=auto"; fi
+
+# A machine that is a window onto our-lady has `ra` (bin/ra; `ra help`).
+if command -v ra >/dev/null 2>&1; then
+  alias ral='ra ls'
+  alias rai='ra run ai'              # the ai menu
+  alias morty='ra run agent morty'   # talk to an agent in its own session
+  alias neo='ra run agent neo'
+  # rz dev/dev-platform: open a folder of our-lady's home in Zed, working there over ssh
+  rz() { zed "ssh://our-lady-away/home/ra/${1:-dev}"; }
+fi
