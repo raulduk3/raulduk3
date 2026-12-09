@@ -39,12 +39,6 @@
 - ✂️ **[video-editing-trends](https://github.com/raulduk3/video-editing-trends)** - how do YouTube Shorts cut? PySceneDetect plus unsupervised clustering.
 - 🍅 **[sentiment-analysis-rotten-tamatoes](https://github.com/raulduk3/sentiment-analysis-rotten-tamatoes)** - sentiment analysis of Rotten Tomatoes user reviews. Yes, the typo is permanent.
 
-## Websites for people
-
-- 🎤 **[Jonah White](https://www.jonahwhitepxp.com/)** - sports broadcaster portfolio that updates from a Google Sheet.
-- 📷 **[Joaquín Morales](https://www.joaquinmoralesdp.com/)** - director of photography portfolio: films, music, commercial work.
-- 🏫 **[hscc.bdpa.org](https://github.com/raulduk3/hscc.bdpa.org)** - public site of the BDPA High School Computer Competition.
-
 ## Film and tape
 
 - 📼 **[dv-tools](https://github.com/raulduk3/dv-tools)** - MiniDV capture from a Canon XL2 to Apple Silicon, through too many adapters.
