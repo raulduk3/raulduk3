@@ -43,7 +43,7 @@
 
 - 📼 **[dv-tools](https://github.com/raulduk3/dv-tools)** - MiniDV capture from a Canon XL2 to Apple Silicon, through too many adapters.
 - 🎞️ **[film-project-template](https://github.com/raulduk3/film-project-template)** - one folder layout for a film, from development to post.
-- 📄 **[film CV](https://github.com/raulduk3/richardalvarez-film-cv)** and **[CS CV](https://github.com/raulduk3/richardalvarez-cs-cv)** - both in LaTeX, as tradition requires.
+- 📄 **[richardalvarez-film-cv](https://github.com/raulduk3/richardalvarez-film-cv)** - my film CV in LaTeX, as tradition requires.
 
 ## For fun
 
