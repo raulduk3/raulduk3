@@ -22,12 +22,6 @@
   <img alt="Neovim" src="https://img.shields.io/badge/-Neovim-black?style=flat-square&logo=neovim&logoColor=white" />
 </div>
 
-## Start here
-
-- ⚽ **[half-time-draw-predictor](https://github.com/raulduk3/half-time-draw-predictor)** ![stars](https://img.shields.io/github/stars/raulduk3/half-time-draw-predictor?style=flat-square&label=%E2%98%85&color=black) - finds mispriced half-time draws in fútbol. Two models, one signal.
-- 🏺 **[raspy](https://github.com/raulduk3/raspy)** - the platform I use to run coding agents on one Linux box. Git is the record. A person decides.
-- 🌐 **[richardalvarez.info](https://richardalvarez.info)** ([source](https://github.com/raulduk3/website)) - my portfolio. Minimal on purpose.
-
 ## Agents and language models
 
 - 🏺 **[raspy](https://github.com/raulduk3/raspy)** - bounded, reviewable AI-assisted development: one task, one worktree, one check.
