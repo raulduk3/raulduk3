@@ -29,11 +29,9 @@
 ## Agents and language models
 
 - 🏺 **[raspy](https://github.com/raulduk3/raspy)** - bounded, reviewable AI-assisted development: one task, one worktree, one check.
-- 📬 **[vigil](https://github.com/raulduk3/vigil)** - self-hosted email agent. Forward your mail, hear about it only when it matters. Archived.
-- 🎬 **[film recommendation](https://github.com/raulduk3/language-model-driven-film-recommendation)** - retrieval-augmented film picks from the terminal.
+- 🎬 **[language-model-driven-film-recommendation](https://github.com/raulduk3/language-model-driven-film-recommendation)** - retrieval-augmented film picks from the terminal.
 - 🎥 **[kubrick-gen](https://github.com/raulduk3/kubrick-gen)** - a prompt pipeline that writes new Kubrick films. He did not approve.
 - 📚 **[greasy](https://github.com/raulduk3/greasy)** - GRE flashcards, generated. Full-stack Next.js and PostgreSQL.
-- 🎙️ **[vibevoice-demo](https://github.com/raulduk3/vibevoice-demo)** - a small voice demo with VibeVoice, Deepgram and vLLM. Archived.
 
 ## Data and models
 
