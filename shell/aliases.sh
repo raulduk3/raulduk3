@@ -20,7 +20,7 @@ if [ "$(uname)" = Linux ]; then alias ls="ls --color=auto"; alias grep="grep --c
 # A machine that is a window onto our-lady has `ra` (bin/ra; `ra help`).
 if command -v ra >/dev/null 2>&1; then
   alias ral='ra ls'
-  alias rai='ra run ai'              # the ai menu
+  rai() { ssh -t our-lady-away ai "$@"; }   # the ai menu; rai NAME goes to that project
   alias morty='ra run agent morty'   # talk to an agent in its own session
   alias neo='ra run agent neo'
   # rz dev/dev-platform: open a folder of our-lady's home in Zed, working there over ssh
