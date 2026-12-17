@@ -24,7 +24,7 @@ project files of its own.
    the addresses. Check with `ssh our-lady-away true`.
 4. Clone this repository and run `./install.sh --client`.
 5. Install what the machine is for: iTerm, Zed, Neovim, the Fira Code font.
-6. `ra` opens a terminal on our-lady. `rz dev/dev-platform` opens that folder in Zed.
+6. `ra` opens a terminal on our-lady. `rz dev/our-lady` opens that folder in Zed.
 
 A machine that only needs the editor and aliases runs `./install.sh`.
 

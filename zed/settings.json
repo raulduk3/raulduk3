@@ -1,8 +1,9 @@
 // Zed, ported from the VS Code setup. Linked into ~/.config/zed by install.sh.
 // Projects live on our-lady: open one with cmd-shift-p "projects: open remote",
-// ctrl-cmd-s, or `rz dev/dev-platform` in a terminal. Language servers, terminals,
+// ctrl-cmd-s, or `rz dev/our-lady` in a terminal. Language servers, terminals,
 // tasks and agents then all run on our-lady, under its hooks and skills.
 {
+  "icon_theme": "Min Icons",
   "session": {
     "trust_all_worktrees": true
   },
@@ -10,12 +11,24 @@
   "base_keymap": "VSCode",
   "agent_servers": {
     "claude-acp": {
+      "default_config_options": {
+        "effort": "high",
+        "fast": true,
+        "mode": "default",
+        "model": "opus"
+      },
       "type": "registry"
     },
     "codex-acp": {
+      "default_config_options": {
+        "fast-mode": false
+      },
       "type": "registry"
     },
     "github-copilot-cli": {
+      "default_config_options": {
+        "model": "claude-opus-5.5"
+      },
       "type": "registry"
     }
   },
@@ -23,11 +36,29 @@
     {
       "host": "our-lady-away",
       "nickname": "our-lady",
+      "args": [],
       "projects": [
-        { "paths": ["/home/ra/dev/dev-platform"] },
-        { "paths": ["/home/ra/companies/airlogic/code/airlogic-chicago"] },
+        { "paths": ["/home/ra"] },
+        { "paths": ["/home/ra/dev"] },
         { "paths": ["/home/ra/dev/our-lady"] },
+        { "paths": ["/home/ra/dev/airlogic/airlogic-app"] },
+        { "paths": ["/home/ra/dev/layer7/voice-agent-server"] },
         { "paths": ["/home/ra/journal"] }
+      ]
+    },
+    {
+      "host": "our-lady",
+      "args": [],
+      "projects": [
+        { "paths": ["/home/ra/dev/airlogic/airlogic-app"] }
+      ]
+    },
+    {
+      "host": "tepeyac",
+      "args": [],
+      "projects": [
+        { "paths": ["/home/ra"] },
+        { "paths": ["/home/ra/src/company"] }
       ]
     }
   ],
@@ -54,6 +85,7 @@
   // editing
   "format_on_save": "off",
   "edit_predictions": {
+    "mode": "subtle",
     "provider": "copilot"
   },
   "languages": {
