@@ -3,7 +3,7 @@
 # Links this repository's configuration into the home folder. Safe to run again.
 # Anything already in the way is kept beside it as NAME.bak-DATE.
 #   ./install.sh            editor and shell: Neovim, Vim, tmux, the shared aliases, agy
-#   ./install.sh --client   also what a window onto our-lady needs: ra, Zed
+#   ./install.sh --client   also what a window onto our-lady needs: ra, Zed, the Fira Code font
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 stamp=$(date +%Y%m%d)
@@ -40,6 +40,14 @@ if [ $client = yes ]; then
   [ ! -x "$cli" ] || link "$cli" "$HOME/.local/bin/zed"
   grep -qs '^Host our-lady-away' "$HOME/.ssh/config" ||
     echo "to do: add the two hosts from $here/ssh/config.example to ~/.ssh/config"
+  # Fira Code: the font of Zed and the terminal, with ligatures.
+  if command -v brew >/dev/null 2>&1 && [ "$(uname)" = Darwin ]; then
+    brew list --cask font-fira-code >/dev/null 2>&1 ||
+      brew install --cask font-fira-code ||
+      echo "to do: install the Fira Code font (brew install --cask font-fira-code)"
+  elif ! fc-list 2>/dev/null | grep -q 'Fira Code'; then
+    echo "to do: install the Fira Code font"
+  fi
 fi
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "to do: put ~/.local/bin on PATH";; esac

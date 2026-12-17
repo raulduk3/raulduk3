@@ -23,8 +23,9 @@ project files of its own.
    `~/.ssh/authorized_keys` for `ra` on our-lady.
 3. Copy the two hosts from `ssh/config.example` into `~/.ssh/config` and fill in
    the addresses. Check with `ssh our-lady-away true`.
-4. Clone this repository and run `./install.sh --client`.
-5. Install what the machine is for: iTerm, Zed, Neovim, the Fira Code font.
+4. Clone this repository and run `./install.sh --client`. On a Mac with Homebrew it
+   also installs the Fira Code font.
+5. Install what the machine is for: iTerm, Zed, Neovim.
 6. `ra` opens a terminal on our-lady. `rz dev/our-lady` opens that folder in Zed.
 
 A machine that only needs the editor and aliases runs `./install.sh`.
