@@ -1,0 +1,16 @@
+// The four keys from the VS Code keybindings.json. cSpell's "next spelling issue"
+// (ctrl-cmd-z) has no counterpart in Zed and is left out.
+[
+  {
+    "bindings": {
+      "ctrl-cmd-s": "projects::OpenRemote",
+      "ctrl-m": "workspace::ToggleZoom"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "shift-enter": ["terminal::SendText", "\u001b\r"]
+    }
+  }
+]

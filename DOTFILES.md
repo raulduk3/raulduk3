@@ -1,0 +1,37 @@
+# Dotfiles
+
+The configuration every machine of mine shares. `README.md` is the profile page;
+this file is the manual.
+
+| Folder | What it is | Lands in |
+| --- | --- | --- |
+| `nvim/` | One `init.lua` for Neovim 0.12+: built-in plugin manager, language servers, completion, finding, the journal pages of `note` (`,j`). Six plugins. | `~/.config/nvim` |
+| `vim/` | The same keys for a machine that has only Vim. | `~/.vimrc` |
+| `shell/aliases.sh` | Shortcuts, for bash and zsh. | read from the shell's rc file |
+| `tmux/tmux.conf` | tmux: no mouse, long history, copy to the clipboard of the computer in front of you (OSC 52). | `~/.tmux.conf` |
+| `bin/ra` | A terminal on our-lady: a new tmux session each time. `ra help`. | `~/.local/bin/ra` |
+| `zed/` | Zed settings, keys and the Ra Dark theme; projects open on our-lady over ssh. | `~/.config/zed` |
+| `ssh/config.example` | The two host names everything else goes through. | copy into `~/.ssh/config` |
+
+## A new machine
+
+our-lady is the computer; every other machine is a window onto it and keeps no
+project files of its own.
+
+1. Install Tailscale and sign in. Install Git.
+2. Make an ssh key (`ssh-keygen -t ed25519`) and add its public half to
+   `~/.ssh/authorized_keys` for `ra` on our-lady.
+3. Copy the two hosts from `ssh/config.example` into `~/.ssh/config` and fill in
+   the addresses. Check with `ssh our-lady-away true`.
+4. Clone this repository and run `./install.sh --client`.
+5. Install what the machine is for: iTerm, Zed, Neovim, the Fira Code font.
+6. `ra` opens a terminal on our-lady. `rz dev/our-lady` opens that folder in Zed.
+
+A machine that only needs the editor and aliases runs `./install.sh`.
+
+## Rules
+
+- No secret, token, key or address is ever committed here. This repository is public.
+- A machine-specific setting stays out; it goes in that machine's own files.
+- Neovim's language servers start only if their programs are installed, so the same
+  file works everywhere. Install the ones a machine needs with its package manager.

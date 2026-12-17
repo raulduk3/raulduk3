@@ -1,0 +1,12 @@
+# Copy the two hosts into ~/.ssh/config and fill in the addresses. `ra`, `rz` and
+# Zed's remote projects all go through these names; nothing else holds an address.
+
+# our-lady from anywhere, over Tailscale (this machine must be signed in to the tailnet).
+Host our-lady-away
+  HostName our-lady.YOUR-TAILNET.ts.net
+  User ra
+
+# our-lady on the home network, for when Tailscale is down.
+Host our-lady
+  HostName 10.0.0.X
+  User ra
