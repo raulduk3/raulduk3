@@ -33,7 +33,7 @@
 
 - ⚽ **[half-time-draw-predictor](https://github.com/raulduk3/half-time-draw-predictor)** - market odds against team fundamentals: logistic regression, XGBoost, Dixon-Coles, Elo.
 - ✂️ **[video-editing-trends](https://github.com/raulduk3/video-editing-trends)** - how do YouTube Shorts cut? PySceneDetect plus unsupervised clustering.
-- 🍅 **[sentiment-analysis-rotten-tamatoes](https://github.com/raulduk3/sentiment-analysis-rotten-tomatoes)** - sentiment analysis of Rotten Tomatoes user reviews
+- 🍅 **[sentiment-analysis-rotten-tomatoes](https://github.com/raulduk3/sentiment-analysis-rotten-tomatoes)** - sentiment analysis of Rotten Tomatoes user reviews
 ## Film and tape
 
 - 📼 **[dv-tools](https://github.com/raulduk3/dv-tools)** - MiniDV capture from a Canon XL2 to Apple Silicon, through too many adapters.
