@@ -15,6 +15,16 @@ alias gp="git push"
 alias gl="git log"
 alias glgg="git log --graph --oneline --all --decorate --color"
 if command -v nvim >/dev/null 2>&1; then alias v="nvim"; alias vim="nvim"; fi
+
+# Scripts of this repository, from the place where it is checked out.
+ra_dots=${BASH_SOURCE[0]:-$0}; ra_dots=$(cd "$(dirname "$ra_dots")/.." && pwd)
+alias pf="$ra_dots/print-files.sh"
+alias ur="$ra_dots/update-resume.sh"
+unset ra_dots
+# The journal: commit and push it (on the machine that has ~/journal).
+if [ -d "$HOME/journal" ]; then
+  alias uj='cd ~/journal && git add -A && git commit -m "vault update $(date +%Y-%m-%d)" && git push origin main'
+fi
 if [ "$(uname)" = Linux ]; then alias ls="ls --color=auto"; alias grep="grep --color=auto"; fi
 
 # A machine that is a window onto our-lady has `ra` (bin/ra; `ra help`).

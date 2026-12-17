@@ -73,10 +73,14 @@ local has = function(name) local ok, m = pcall(require, name); return ok and m o
 local tree = has('nvim-tree')
 if tree then
   vim.g.loaded_netrw = 1; vim.g.loaded_netrwPlugin = 1
+  -- Arrows drawn with plain characters: the default ones need a Nerd Font, and show as ? boxes.
   tree.setup({ view = { side = 'right', width = 32 }, filters = { dotfiles = false, git_ignored = false },
-               renderer = { icons = { show = { file = false, folder = false, folder_arrow = true, git = false } } } })
+               renderer = { root_folder_label = ':~', icons = {
+                 show = { file = false, folder = false, folder_arrow = true, git = false },
+                 glyphs = { folder = { arrow_closed = '▸', arrow_open = '▾' } } } } })
   local api = require('nvim-tree.api')
-  au('VimEnter', { callback = function() api.tree.toggle({ focus = false }) end })
+  au('VimEnter', { callback = function()   -- not over a journal page
+    if not vim.api.nvim_buf_get_name(0):find('/journal/', 1, true) then api.tree.toggle({ focus = false }) end end })
   au('BufEnter', { nested = true, callback = function()   -- the tree alone is not a reason to stay open
     if #vim.api.nvim_list_wins() == 1 and vim.bo.filetype == 'NvimTree' then vim.cmd('quit') end end })
   map('n', ',d', api.tree.toggle)
@@ -97,6 +101,68 @@ au('User', { pattern = 'GoyoEnter', nested = true, callback = function()
 au('User', { pattern = 'GoyoLeave', nested = true, callback = function()
   tmux('set status on'); tmux("list-panes -F '#F' | grep -q Z && tmux resize-pane -Z")
   o.showmode = true; o.showcmd = true; vim.cmd('Limelight!') end })
+
+-- the journal: ~/journal/log/YYYY/MM/DD.txt, the files `note` opens. A page opens ready to write
+-- (Goyo, no tree, wrapped, spelled) and saves itself once written in. ,j today; [d and ]d the page
+-- before and after; ,t a new line stamped with the time. A new day starts with the last page's "# Tomorrow".
+local J = (vim.env.OL_JOURNAL or (vim.env.HOME .. '/journal')) .. '/log/'
+local function page(t) return J .. os.date('%Y/%m/%d', t) .. '.txt' end
+local function title(t)
+  local d = tonumber(os.date('%d', t))
+  local th = (d % 100 >= 11 and d % 100 <= 13) and 'th' or ({ 'st', 'nd', 'rd' })[d % 10] or 'th'
+  return os.date('%B ', t) .. d .. th .. os.date(' %Y', t)
+end
+local function last_tomorrow(before)   -- the "# Tomorrow" lines of the latest page before this one
+  local pages = vim.fn.sort(vim.fn.glob(J .. '*/*/*.txt', false, true))
+  for i = #pages, 1, -1 do
+    if pages[i] < before then
+      local out, on = {}, false
+      for _, l in ipairs(vim.fn.readfile(pages[i])) do
+        if l:match('^# ') then on = (l == '# Tomorrow') elseif on and l ~= '' then out[#out + 1] = l end
+      end
+      return out
+    end
+  end
+  return {}
+end
+local function fill(ev)                -- a new page: title, last page's "# Tomorrow", Notes
+  local y, m, d = ev.file:match('/log/(%d+)/(%d+)/(%d+)%.txt$'); if not y then return end
+  local t = os.time({ year = y, month = m, day = d, hour = 12 })
+  local lines = { '---', 'title: ' .. title(t), '---', '' }
+  local planned = last_tomorrow(ev.file)
+  if #planned > 0 then vim.list_extend(lines, { '# Today' }); vim.list_extend(lines, planned); lines[#lines + 1] = '' end
+  vim.list_extend(lines, { '# Notes', '', '' })
+  vim.api.nvim_buf_set_lines(ev.buf, 0, -1, false, lines)
+  vim.bo[ev.buf].modified = false       -- an untouched page is not a page written
+  vim.schedule(function() vim.cmd('normal! G') end)
+end
+vim.api.nvim_create_autocmd('BufNewFile', { pattern = J .. '*', callback = fill })   -- `note` and ,j alike
+local function open_page(t)
+  local f = page(t)
+  vim.fn.mkdir(vim.fn.fnamemodify(f, ':h'), 'p')
+  vim.cmd.edit(vim.fn.fnameescape(f))
+end
+local function step(dir)               -- the next page that exists; past the last one, today
+  local pages, here = vim.fn.sort(vim.fn.glob(J .. '*/*/*.txt', false, true)), vim.api.nvim_buf_get_name(0)
+  for i = dir > 0 and 1 or #pages, dir > 0 and #pages or 1, dir do
+    if (dir > 0 and pages[i] > here) or (dir < 0 and pages[i] < here) then return vim.cmd.edit(vim.fn.fnameescape(pages[i])) end
+  end
+  if dir > 0 and here ~= page(os.time()) then open_page(os.time()) end
+end
+map('n', ',j', function() open_page(os.time()) end)
+vim.api.nvim_create_autocmd('BufEnter', { pattern = J .. '*', callback = function(ev)
+  local b = { buffer = ev.buf }
+  vim.bo[ev.buf].filetype = 'markdown'
+  vim.opt_local.wrap = true; vim.opt_local.linebreak = true; vim.opt_local.spell = true
+  vim.opt_local.number = false; vim.opt_local.signcolumn = 'no'; vim.opt_local.conceallevel = 2
+  map('n', '[d', function() step(-1) end, b)
+  map('n', ']d', function() step(1) end, b)
+  map('n', ',t', function() vim.cmd('normal! G'); vim.fn.append('$', os.date('%H:%M ')); vim.cmd('normal! G'); vim.cmd('startinsert!') end, b)
+  if tree then require('nvim-tree.api').tree.close() end
+  vim.schedule(function() if vim.fn.exists(':Goyo') == 2 and vim.fn.exists('#goyo') == 0 then vim.cmd('Goyo') end end)
+end })
+vim.api.nvim_create_autocmd({ 'InsertLeave', 'TextChanged', 'FocusLost', 'BufLeave' }, { pattern = J .. '*',
+  callback = function(ev) if vim.bo[ev.buf].modified then vim.api.nvim_buf_call(ev.buf, function() vim.cmd('silent! write') end) end end })
 
 -- language servers, built in. Each starts only if its program is installed, so the
 -- same file works on a machine that has two of them and on one that has ten.

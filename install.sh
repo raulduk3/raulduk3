@@ -2,7 +2,7 @@
 # install.sh [--client]
 # Links this repository's configuration into the home folder. Safe to run again.
 # Anything already in the way is kept beside it as NAME.bak-DATE.
-#   ./install.sh            editor and shell: Neovim, Vim, the shared aliases
+#   ./install.sh            editor and shell: Neovim, Vim, tmux, the shared aliases, agy
 #   ./install.sh --client   also what a window onto our-lady needs: ra, Zed
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,6 +22,9 @@ link() {
 link "$here/nvim" "$HOME/.config/nvim"
 link "$here/vim/vimrc" "$HOME/.vimrc"
 link "$here/nvim/colors" "$HOME/.vim/colors"
+link "$here/tmux/tmux.conf" "$HOME/.tmux.conf"
+# The Antigravity CLI installs itself in ~/.gemini/bin; put it on PATH where it is installed.
+[ ! -x "$HOME/.gemini/bin/agy" ] || link "$HOME/.gemini/bin/agy" "$HOME/.local/bin/agy"
 
 line=". \"$here/shell/aliases.sh\""
 case ${SHELL:-} in */bash) rc=$HOME/.bashrc;; *) rc=$HOME/.zshrc;; esac
