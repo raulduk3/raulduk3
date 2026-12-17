@@ -2,7 +2,6 @@ hi clear
 syntax reset
 let g:colors_name = "my-scheme"
 set background=dark
-set t_Co=256
 hi Normal guifg=#ffffff ctermbg=NONE guibg=#272727 gui=NONE
 
 hi DiffText guifg=#db4636 guibg=NONE

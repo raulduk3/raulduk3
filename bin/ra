@@ -1,0 +1,27 @@
+#!/bin/zsh
+# ra: a terminal on our-lady, from this Mac.
+#   ra              a new tmux session every time, so windows never share a view
+#   ra NAME         the session called NAME; made if it is not there (ra airlogic, ra home)
+#   ra ls           the sessions that exist
+#   ra run CMD...   a new session that runs one command and closes when it ends
+#   ra end NAME     close a session
+# Goes over Tailscale when it is up (home or away), else the home network. The two
+# hosts, our-lady-away and our-lady, are named in ~/.ssh/config (ssh/config.example).
+setopt extendedglob
+host=our-lady-away
+away=$(ssh -G $host 2>/dev/null | awk '$1 == "hostname" { print $2 }')
+nc -z -G 2 "$away" 22 >/dev/null 2>&1 || host=our-lady
+
+case ${1:-} in
+  '')   exec ssh -t $host 'tmux -u new-session' ;;
+  ls)   exec ssh $host 'tmux ls' ;;
+  run)  shift
+        [[ $# -gt 0 ]] || { print -u2 'usage: ra run CMD...'; exit 1 }
+        cmd="${(j: :)${(q)@}}"
+        exec ssh -t $host "tmux -u new-session ${(qq)cmd}" ;;
+  end)  [[ ${2:-} == [A-Za-z0-9_-]## ]] || { print -u2 'usage: ra end NAME'; exit 1 }
+        exec ssh $host "tmux kill-session -t '=$2'" ;;
+  -h|--help|help) sed -n '2,8p' $0 | cut -c3-; exit 0 ;;
+  *)    [[ $1 == [A-Za-z0-9_-]## ]] || { print -u2 "ra: not a session name: $1"; exit 1 }
+        exec ssh -t $host "tmux -u new-session -A -s $1" ;;
+esac
