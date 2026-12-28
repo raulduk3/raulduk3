@@ -20,9 +20,9 @@
       "rev": "617064e84e896f6f36b5e559f8e6486d632f68ed",
       "src": "https://github.com/junegunn/limelight.vim"
     },
-    "nvim-tree.lua": {
-      "rev": "478c69c0fe253caea88de9c5e138bfa77395a59a",
-      "src": "https://github.com/nvim-tree/nvim-tree.lua"
+    "nerdtree": {
+      "rev": "690d061b591525890f1471c6675bcb5bdc8cdff9",
+      "src": "https://github.com/preservim/nerdtree"
     }
   }
 }

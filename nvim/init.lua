@@ -42,7 +42,7 @@ end
 -- matches them loosely, :grep searches them and fills the quickfix list.
 local has_rg = vim.fn.executable('rg') == 1
 function _G.FindFiles(arg)
-  local files = vim.fn.systemlist('git ls-files --cached --others --exclude-standard 2>/dev/null')
+  local files = vim.fn.systemlist('git ls-files --cached --others --exclude-standard :/ 2>/dev/null')
   if vim.v.shell_error ~= 0 or #files == 0 then
     files = has_rg and vim.fn.systemlist('rg --files --hidden -g "!.git"') or vim.fn.glob('**/*', false, true)
   end
@@ -52,7 +52,11 @@ o.findfunc = 'v:lua.FindFiles'
 o.wildmode = { 'longest:full', 'full' }; o.wildoptions = { 'pum', 'fuzzy' }
 if has_rg then o.grepprg = 'rg --vimgrep --smart-case --hidden -g "!.git"'; o.grepformat = '%f:%l:%c:%m' end
 map('n', ',p', ':find ')
-map('n', ',/', ':silent grep!  | copen<S-Left><S-Left><Left>')
+map('n', ',/', function()          -- type the words; the path after them is the top of the repository
+  local up = vim.fn.systemlist('git rev-parse --show-cdup 2>/dev/null')[1] or ''
+  local tail = ' ' .. up .. ' | copen'
+  return ':silent grep! ' .. tail .. ('<Left>'):rep(#tail)
+end, { expr = true })
 map('n', ']q', '<Cmd>cnext<CR>'); map('n', '[q', '<Cmd>cprev<CR>')
 
 -- plugins: six, fetched by Neovim's own manager, which asks before it downloads.
@@ -60,7 +64,7 @@ map('n', ']q', '<Cmd>cnext<CR>'); map('n', '[q', '<Cmd>cprev<CR>')
 if not vim.env.NVIM_NOPLUG then
   local gh = function(x) return 'https://github.com/' .. x end
   vim.pack.add({
-    gh('nvim-tree/nvim-tree.lua'),      -- the file tree, on the right
+    gh('preservim/nerdtree'),           -- the file tree, on the left
     gh('junegunn/goyo.vim'),            -- writing
     gh('junegunn/limelight.vim'),
     gh('lewis6991/gitsigns.nvim'),      -- changes in the margin; keep or refuse one hunk
@@ -70,22 +74,20 @@ if not vim.env.NVIM_NOPLUG then
 end
 local has = function(name) local ok, m = pcall(require, name); return ok and m or nil end
 
-local tree = has('nvim-tree')
-if tree then
-  vim.g.loaded_netrw = 1; vim.g.loaded_netrwPlugin = 1
-  -- Arrows drawn with plain characters: the default ones need a Nerd Font, and show as ? boxes.
-  tree.setup({ view = { side = 'right', width = 32 }, filters = { dotfiles = false, git_ignored = false },
-               renderer = { root_folder_label = ':~', highlight_git = 'name', indent_markers = { enable = true }, icons = {
-                 show = { file = false, folder = false, folder_arrow = true, git = false },
-                 glyphs = { folder = { arrow_closed = '▸', arrow_open = '▾' } } } } })
-  local api = require('nvim-tree.api')
-  au('VimEnter', { callback = function()   -- not over a journal page
-    if not vim.api.nvim_buf_get_name(0):find('/journal/', 1, true) then api.tree.toggle({ focus = false }) end end })
-  au('BufEnter', { nested = true, callback = function()   -- the tree alone is not a reason to stay open
-    if #vim.api.nvim_list_wins() == 1 and vim.bo.filetype == 'NvimTree' then vim.cmd('quit') end end })
-  map('n', ',d', api.tree.toggle)
-  map('n', '<C-n>', api.tree.focus)
-end
+-- NERDTree, on the left. It opens with Neovim and leaves the cursor in the file.
+vim.g.NERDTreeWinPos = 'left'
+vim.g.NERDTreeMinimalUI = 1
+vim.g.NERDTreeAutoDeleteBuffer = 1
+local function close_tree() if vim.fn.exists(':NERDTreeClose') == 2 then vim.cmd('NERDTreeClose') end end
+au('VimEnter', { nested = true, callback = function()   -- not over a journal page or a folder
+  if vim.fn.exists(':NERDTree') == 2 and vim.fn.exists('b:NERDTree') == 0 and not vim.api.nvim_buf_get_name(0):find('/journal/', 1, true) then
+    vim.cmd('NERDTree | wincmd p') end end })
+vim.cmd([[autocmd BufEnter * nested if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif]])
+map('n', ',d', '<Cmd>NERDTreeToggle<CR>')
+map('n', '<C-n>', '<Cmd>silent! NERDTreeMirror<CR><Cmd>NERDTreeFocus<CR>')
+
+-- the working folder follows the file; ,p and ,/ still look through the whole repository
+au('BufEnter', { callback = function() if vim.bo.buftype == '' then vim.cmd('silent! lcd %:p:h') end end })
 
 -- writing: Goyo with Limelight, the tree out of the way, tmux pane zoomed
 vim.g.goyo_width = 85
@@ -95,7 +97,7 @@ vim.g.limelight_bop = '^.*$'
 vim.g.limelight_paragraph_span = 1
 local function tmux(cmd) if vim.env.TMUX then vim.fn.system('tmux ' .. cmd) end end
 au('User', { pattern = 'GoyoEnter', nested = true, callback = function()
-  if tree then require('nvim-tree.api').tree.close() end
+  close_tree()
   tmux('set status off'); tmux("list-panes -F '#F' | grep -q Z || tmux resize-pane -Z")
   o.showmode = false; o.showcmd = false; vim.cmd('Limelight') end })
 au('User', { pattern = 'GoyoLeave', nested = true, callback = function()
@@ -158,7 +160,7 @@ vim.api.nvim_create_autocmd('BufEnter', { pattern = J .. '*', callback = functio
   map('n', '[d', function() step(-1) end, b)
   map('n', ']d', function() step(1) end, b)
   map('n', ',t', function() vim.cmd('normal! G'); vim.fn.append('$', os.date('%H:%M ')); vim.cmd('normal! G'); vim.cmd('startinsert!') end, b)
-  if tree then require('nvim-tree.api').tree.close() end
+  close_tree()
   vim.schedule(function() if vim.fn.exists(':Goyo') == 2 and vim.fn.exists('#goyo') == 0 then vim.cmd('Goyo') end end)
 end })
 vim.api.nvim_create_autocmd({ 'InsertLeave', 'TextChanged', 'FocusLost', 'BufLeave' }, { pattern = J .. '*',

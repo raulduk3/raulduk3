@@ -100,13 +100,8 @@ hi DiagnosticWarn guifg=#ffd347
 hi DiagnosticInfo guifg=#6c9cbe
 hi DiagnosticHint guifg=#999999
 hi DiagnosticOk guifg=#4fa04f
-" The file tree: a name takes the color of its git state.
-hi NvimTreeRootFolder gui=bold guifg=#999999
-hi NvimTreeIndentMarker guifg=#454545
-hi NvimTreeFolderArrowClosed guifg=#999999
-hi NvimTreeFolderArrowOpen guifg=#999999
-hi NvimTreeGitDirtyIcon guifg=#ffd347
-hi NvimTreeGitStagedIcon guifg=#4fa04f
-hi NvimTreeGitNewIcon guifg=#4fa04f
-hi NvimTreeGitDeletedIcon guifg=#db4636
-hi NvimTreeGitIgnoredIcon guifg=#777777
+" The file tree.
+hi NERDTreeCWD gui=bold guifg=#999999
+hi NERDTreeOpenable guifg=#999999
+hi NERDTreeClosable guifg=#999999
+hi NERDTreeExecFile guifg=#4fa04f
