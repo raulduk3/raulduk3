@@ -10,7 +10,7 @@ local au = vim.api.nvim_create_autocmd
 o.termguicolors = true
 o.number = true
 o.cursorline = true
-o.laststatus = 0
+o.laststatus = 3             -- one status line for the whole screen; its text is below
 o.signcolumn = 'yes'
 o.scrolloff = 999            -- cursor stays in the middle of the page
 o.splitright = true; o.splitbelow = true
@@ -59,7 +59,7 @@ map('n', ',/', function()          -- type the words; the path after them is the
 end, { expr = true })
 map('n', ']q', '<Cmd>cnext<CR>'); map('n', '[q', '<Cmd>cprev<CR>')
 
--- plugins: six, fetched by Neovim's own manager, which asks before it downloads.
+-- plugins: ten, fetched by Neovim's own manager, which asks before it downloads.
 -- NVIM_NOPLUG=1 starts without them.
 if not vim.env.NVIM_NOPLUG then
   local gh = function(x) return 'https://github.com/' .. x end
@@ -70,6 +70,10 @@ if not vim.env.NVIM_NOPLUG then
     gh('lewis6991/gitsigns.nvim'),      -- changes in the margin; keep or refuse one hunk
     gh('sindrets/diffview.nvim'),       -- a whole branch's diff, file by file
     gh('Asheq/close-buffers.vim'),
+    gh('nvim-treesitter/nvim-treesitter'), -- code colored by its structure
+    gh('folke/snacks.nvim'),            -- only its search window, for ,p and ,/
+    gh('nvim-tree/nvim-web-devicons'),  -- file icons: the terminal needs a Nerd Font
+    gh('ryanoasis/vim-devicons'),       -- the same, in NERDTree
   })
 end
 local has = function(name) local ok, m = pcall(require, name); return ok and m or nil end
@@ -78,7 +82,20 @@ local has = function(name) local ok, m = pcall(require, name); return ok and m o
 vim.g.NERDTreeWinPos = 'left'
 vim.g.NERDTreeMinimalUI = 1
 vim.g.NERDTreeAutoDeleteBuffer = 1
+vim.g.NERDTreeStatusline = -1           -- the one status line is enough
+vim.g.WebDevIconsUnicodeDecorateFolderNodes = 1
+vim.g.DevIconsEnableFoldersOpenClose = 1
+vim.g.NERDTreeDirArrowExpandable = vim.fn.nr2char(0xeab6)   -- chevrons of the Nerd Font
+vim.g.NERDTreeDirArrowCollapsible = vim.fn.nr2char(0xeab4)
+au('FileType', { pattern = 'nerdtree', callback = function(ev)   -- no * after each executable file
+  vim.schedule(function() if vim.api.nvim_buf_is_valid(ev.buf) then vim.api.nvim_buf_call(ev.buf, function()
+    vim.cmd([[silent! syntax match NERDTreeExecMark /\*$/ conceal containedin=ALL]]) end) end end) end })
 local function close_tree() if vim.fn.exists(':NERDTreeClose') == 2 then vim.cmd('NERDTreeClose') end end
+-- Newest at the top. NERDTree sorts folders only by name, so this gives it the time of each entry instead.
+au('SourcePost', { pattern = '*/NERD_tree.vim', callback = function() vim.cmd([[
+  function! g:NERDTreePath.getSortKey() dict
+    return [-getftime(self.str()), self.getLastPathComponent(0)]
+  endfunction]]) end })
 au('VimEnter', { nested = true, callback = function()   -- not over a journal page or a folder
   if vim.fn.exists(':NERDTree') == 2 and vim.fn.exists('b:NERDTree') == 0 and not vim.api.nvim_buf_get_name(0):find('/journal/', 1, true) then
     vim.cmd('NERDTree | wincmd p') end end })
@@ -88,6 +105,41 @@ map('n', '<C-n>', '<Cmd>silent! NERDTreeMirror<CR><Cmd>NERDTreeFocus<CR>')
 
 -- the working folder follows the file; ,p and ,/ still look through the whole repository
 au('BufEnter', { callback = function() if vim.bo.buftype == '' then vim.cmd('silent! lcd %:p:h') end end })
+
+-- the search window, with a preview. Without the plugin, ,p and ,/ stay as they are above.
+local snacks = has('snacks')
+if snacks then
+  snacks.setup({ picker = { enabled = true, ui_select = false } })
+  local function top() return vim.fs.root(0, '.git') or vim.fn.getcwd() end
+  map('n', ',p', function() snacks.picker.files({ cwd = top(), hidden = true }) end)
+  map('n', ',/', function() snacks.picker.grep({ cwd = top(), hidden = true }) end)
+end
+
+-- Tree-sitter: a language is colored by its structure when its parser is installed. Parsers are
+-- built here only where the tree-sitter program is; elsewhere the older coloring stays.
+local ts = has('nvim-treesitter')
+if ts and ts.install and vim.fn.executable('tree-sitter') == 1 then
+  ts.install({ 'python', 'javascript', 'typescript', 'tsx', 'rust', 'bash', 'json', 'html', 'css',
+               'toml', 'yaml', 'cpp', 'diff', 'dockerfile' })
+end
+au('PackChanged', { callback = function(ev)   -- new plugin version: its parsers must match
+  if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then vim.schedule(function() vim.cmd('TSUpdate') end) end end })
+au('FileType', { callback = function(ev) pcall(vim.treesitter.start, ev.buf) end })
+
+-- the status line: branch, file, problems; then file type and place
+function _G.StatusLine()
+  local buf = vim.api.nvim_win_get_buf(vim.g.statusline_winid or 0)
+  local ft, out = vim.bo[buf].filetype, {}
+  local branch = vim.b[buf].gitsigns_head
+  if branch and branch ~= '' then out[#out + 1] = '%#StatusBranch# ' .. branch:gsub('%%', '%%%%') end
+  out[#out + 1] = '%#StatusFile#' .. (ft == 'nerdtree' and 'files' or '%t%( %m%r%)')
+  for _, p in ipairs({ { 'ERROR', 'StatusError', '●' }, { 'WARN', 'StatusWarn', '▲' } }) do
+    local n = #vim.diagnostic.get(buf, { severity = vim.diagnostic.severity[p[1]] })
+    if n > 0 then out[#out + 1] = ('%%#%s#%s %d'):format(p[2], p[3], n) end
+  end
+  return ' ' .. table.concat(out, '   ') .. '%#StatusLine#%=' .. ft .. '   %l:%c   %P '
+end
+o.statusline = '%!v:lua.StatusLine()'
 
 -- writing: Goyo with Limelight, the tree out of the way, tmux pane zoomed
 vim.g.goyo_width = 85
@@ -139,6 +191,14 @@ local function fill(ev)                -- a new page: title, last page's "# Tomo
   vim.schedule(function() vim.cmd('normal! G') end)
 end
 vim.api.nvim_create_autocmd('BufNewFile', { pattern = J .. '*', callback = fill })   -- `note` and ,j alike
+-- a new topic note starts with the one block that every note has; the title comes from the file name
+au('BufNewFile', { pattern = { vim.env.HOME .. '/journal/notes/*.txt', vim.env.HOME .. '/journal/people/*.txt', vim.env.HOME .. '/library/*.txt' },
+  callback = function(ev)
+    local name = vim.fn.fnamemodify(ev.file, ':t:r'):gsub('-', ' '):gsub('^%l', string.upper)
+    vim.api.nvim_buf_set_lines(ev.buf, 0, -1, false, { '---', 'title: ' .. name, 'created: ' .. os.date('%Y-%m-%d'), 'tags: #', '---', '', '' })
+    vim.bo[ev.buf].modified = false
+    vim.schedule(function() vim.cmd('normal! G') end)
+  end })
 local function open_page(t)
   local f = page(t)
   vim.fn.mkdir(vim.fn.fnamemodify(f, ':h'), 'p')
@@ -246,8 +306,8 @@ vim.api.nvim_create_user_command('Review', function(a)
   vim.cmd('DiffviewOpen ' .. base .. '...HEAD')
 end, { nargs = '?' })
 local diffview = has('diffview')
-if diffview then   -- plain characters here too: without this it asks for an icon plugin and stops
-  diffview.setup({ use_icons = false, signs = { fold_closed = '▸', fold_open = '▾', done = '✓' } })
+if diffview then
+  diffview.setup({ signs = { fold_closed = vim.fn.nr2char(0xeab6), fold_open = vim.fn.nr2char(0xeab4), done = '✓' }, use_icons = has('nvim-web-devicons') ~= nil })
 end
 local signs = has('gitsigns')
 if signs then

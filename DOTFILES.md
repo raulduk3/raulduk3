@@ -5,7 +5,7 @@ this file is the manual.
 
 | Folder | What it is | Lands in |
 | --- | --- | --- |
-| `nvim/` | One `init.lua` for Neovim 0.12+: built-in plugin manager, language servers, completion, finding, the journal pages of `note` (`,j`). Six plugins. | `~/.config/nvim` |
+| `nvim/` | One `init.lua` for Neovim 0.12+: built-in plugin manager, language servers, completion, finding, the journal pages of `note` (`,j`). Ten plugins. The icons need a Nerd Font in the terminal; Tree-sitter needs the `tree-sitter` program. | `~/.config/nvim` |
 | `vim/` | The same keys for a machine that has only Vim. | `~/.vimrc` |
 | `shell/aliases.sh` | Shortcuts, for bash and zsh. `dots` pulls the newest dotfiles on our-lady and juan-diego-ii. | read from the shell's rc file |
 | `tmux/tmux.conf` | tmux: no mouse, long history, copy to the clipboard of the computer in front of you (OSC 52). | `~/.tmux.conf` |
