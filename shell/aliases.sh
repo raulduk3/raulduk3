@@ -25,9 +25,9 @@ unset ra_dots
 if [ -d "$HOME/journal" ]; then
   alias uj='cd ~/journal && git add -A && git commit -m "vault update $(date +%Y-%m-%d)" && git push origin main'
 fi
-# dots: bring the newest dotfiles from GitHub to this machine and the other one. It looks at
-# both copies first and changes neither if one has work that is not committed and pushed.
-# It never commits or pushes. Another machine: dots HOST.
+# dots: bring the newest dotfiles from GitHub to our-lady and juan-diego-ii. Run it on either.
+# It looks at both copies first and changes neither if one has work that is not committed
+# and pushed. It never commits or pushes. `dots HOST` uses HOST as the second machine.
 dots() {
   local other step
   if [ -n "${1:-}" ]; then other=$1
