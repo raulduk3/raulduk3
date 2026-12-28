@@ -115,13 +115,15 @@ if snacks then
   map('n', ',/', function() snacks.picker.grep({ cwd = top(), hidden = true }) end)
 end
 
--- Tree-sitter: a language is colored by its structure when its parser is installed. Parsers are
--- built here only where the tree-sitter program is; elsewhere the older coloring stays.
-local ts = has('nvim-treesitter')
-if ts and ts.install and vim.fn.executable('tree-sitter') == 1 then
-  ts.install({ 'python', 'javascript', 'typescript', 'tsx', 'rust', 'bash', 'json', 'html', 'css',
-               'toml', 'yaml', 'cpp', 'diff', 'dockerfile' })
-end
+-- Tree-sitter: a language is colored by its structure when its parser is installed; without one
+-- the older coloring stays. :Parsers builds them, once on each machine. It needs tree-sitter and cc.
+vim.api.nvim_create_user_command('Parsers', function()
+  -- A Mac can hold an SDK that is newer than its linker; this one always matches the installed tools.
+  local sdk = '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk'
+  if not vim.env.SDKROOT and vim.uv.fs_stat(sdk) then vim.env.SDKROOT = sdk end
+  require('nvim-treesitter').install({ 'python', 'javascript', 'typescript', 'tsx', 'rust', 'bash', 'json',
+    'html', 'css', 'toml', 'yaml', 'cpp', 'diff', 'dockerfile' }):wait(300000)
+end, {})
 au('PackChanged', { callback = function(ev)   -- new plugin version: its parsers must match
   if ev.data.spec.name == 'nvim-treesitter' and ev.data.kind == 'update' then vim.schedule(function() vim.cmd('TSUpdate') end) end end })
 au('FileType', { callback = function(ev) pcall(vim.treesitter.start, ev.buf) end })
