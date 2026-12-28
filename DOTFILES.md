@@ -10,7 +10,6 @@ this file is the manual.
 | `shell/aliases.sh` | Shortcuts, for bash and zsh. | read from the shell's rc file |
 | `tmux/tmux.conf` | tmux: no mouse, long history, copy to the clipboard of the computer in front of you (OSC 52). | `~/.tmux.conf` |
 | `bin/ra` | A terminal on our-lady: a new tmux session each time. `ra help`. | `~/.local/bin/ra` |
-| `zed/` | Zed settings, keys and the Ra Dark theme; projects open on our-lady over ssh. | `~/.config/zed` |
 | `ssh/config.example` | The two host names everything else goes through. | copy into `~/.ssh/config` |
 
 ## A new machine
@@ -25,8 +24,8 @@ project files of its own.
    the addresses. Check with `ssh our-lady-away true`.
 4. Clone this repository and run `./install.sh --client`. On a Mac with Homebrew it
    also installs the Fira Code font.
-5. Install what the machine is for: iTerm, Zed, Neovim.
-6. `ra` opens a terminal on our-lady. `rz dev/our-lady` opens that folder in Zed.
+5. Install what the machine is for: iTerm, Neovim.
+6. `ra` opens a terminal on our-lady.
 
 A machine that only needs the editor and aliases runs `./install.sh`.
 
