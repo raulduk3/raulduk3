@@ -73,3 +73,40 @@ hi StatusLineNC gui=NONE guibg=#272727 guifg=#ffffff
 hi Search guibg=#ffffff guifg=#ffffff
 hi VertSplit gui=NONE guifg=#454545 guibg=NONE
 hi Visual gui=NONE guibg=#454545
+
+" Same palette, for the parts that had no color here or could not be read.
+hi Search gui=NONE guifg=#272727 guibg=#b6cedf
+hi CurSearch gui=bold guifg=#272727 guibg=#ffd347
+hi IncSearch gui=bold guifg=#272727 guibg=#ffd347
+hi PmenuSel gui=bold guifg=#272727 guibg=#4fa04f
+hi PmenuSbar guibg=#454545
+hi PmenuThumb guibg=#999999
+hi NormalFloat guifg=#ffffff guibg=#272727
+hi FloatBorder guifg=#999999 guibg=#272727
+hi FloatTitle gui=bold guifg=#ffd347 guibg=#272727
+hi WinSeparator gui=NONE guifg=#454545 guibg=NONE
+hi EndOfBuffer guifg=#272727 guibg=#272727
+hi NonText guifg=#666666 guibg=NONE
+hi Folded guifg=#999999 guibg=#333333
+hi ColorColumn gui=NONE guibg=#333333
+hi TabLineSel gui=bold guifg=#ffffff guibg=#272727
+" A diff tints the line, so the code in it keeps its own colors.
+hi DiffAdd gui=NONE guifg=NONE guibg=#2b3f2b
+hi DiffDelete gui=NONE guifg=#7a4a45 guibg=#3f2a28
+hi DiffChange gui=NONE guifg=NONE guibg=#2d3740
+hi DiffText gui=bold guifg=NONE guibg=#456075
+hi DiagnosticError guifg=#db4636
+hi DiagnosticWarn guifg=#ffd347
+hi DiagnosticInfo guifg=#6c9cbe
+hi DiagnosticHint guifg=#999999
+hi DiagnosticOk guifg=#4fa04f
+" The file tree: a name takes the color of its git state.
+hi NvimTreeRootFolder gui=bold guifg=#999999
+hi NvimTreeIndentMarker guifg=#454545
+hi NvimTreeFolderArrowClosed guifg=#999999
+hi NvimTreeFolderArrowOpen guifg=#999999
+hi NvimTreeGitDirtyIcon guifg=#ffd347
+hi NvimTreeGitStagedIcon guifg=#4fa04f
+hi NvimTreeGitNewIcon guifg=#4fa04f
+hi NvimTreeGitDeletedIcon guifg=#db4636
+hi NvimTreeGitIgnoredIcon guifg=#777777

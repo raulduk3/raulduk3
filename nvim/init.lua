@@ -75,7 +75,7 @@ if tree then
   vim.g.loaded_netrw = 1; vim.g.loaded_netrwPlugin = 1
   -- Arrows drawn with plain characters: the default ones need a Nerd Font, and show as ? boxes.
   tree.setup({ view = { side = 'right', width = 32 }, filters = { dotfiles = false, git_ignored = false },
-               renderer = { root_folder_label = ':~', icons = {
+               renderer = { root_folder_label = ':~', highlight_git = 'name', indent_markers = { enable = true }, icons = {
                  show = { file = false, folder = false, folder_arrow = true, git = false },
                  glyphs = { folder = { arrow_closed = '▸', arrow_open = '▾' } } } } })
   local api = require('nvim-tree.api')
@@ -243,6 +243,10 @@ vim.api.nvim_create_user_command('Review', function(a)
   local signs = has('gitsigns'); if signs then signs.change_base(base, true) end
   vim.cmd('DiffviewOpen ' .. base .. '...HEAD')
 end, { nargs = '?' })
+local diffview = has('diffview')
+if diffview then   -- plain characters here too: without this it asks for an icon plugin and stops
+  diffview.setup({ use_icons = false, signs = { fold_closed = '▸', fold_open = '▾', done = '✓' } })
+end
 local signs = has('gitsigns')
 if signs then
   signs.setup()
