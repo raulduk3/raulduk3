@@ -25,6 +25,28 @@ unset ra_dots
 if [ -d "$HOME/journal" ]; then
   alias uj='cd ~/journal && git add -A && git commit -m "vault update $(date +%Y-%m-%d)" && git push origin main'
 fi
+# dots: bring the newest dotfiles from GitHub to this machine and the other one. It looks at
+# both copies first and changes neither if one has work that is not committed and pushed.
+# It never commits or pushes. Another machine: dots HOST.
+dots() {
+  local other step
+  if [ -n "${1:-}" ]; then other=$1
+  elif [ "$(uname -n)" = our-lady ]; then other=juan-diego-ii
+  else other=our-lady-away; fi
+  # The copy in use is the one that ~/.config/nvim links to.
+  step='d=$(readlink "$HOME/.config/nvim") && cd "${d%/nvim}" || { echo "no dotfiles link here"; exit 1; }
+    [ "$(git branch --show-current)" = main ] || { echo "$(uname -n): not on main"; exit 1; }
+    git fetch -q origin main || exit 1'
+  local check=$step'
+    [ -z "$(git status --porcelain)" ] || { echo "$(uname -n): changes that are not committed"; git status -s; exit 1; }
+    [ -z "$(git log --oneline origin/main..main)" ] || { echo "$(uname -n): commits that are not pushed"; exit 1; }'
+  local pull=$step'
+    git merge -q --ff-only origin/main && echo "$(uname -n): $(git log -1 --format="%h %s")"'
+  sh -c "$check" && ssh -o ConnectTimeout=10 "$other" "$check" ||
+    { echo "dots: stopped, nothing changed"; return 1; }
+  sh -c "$pull" && ssh -o ConnectTimeout=10 "$other" "$pull"
+}
+
 if [ "$(uname)" = Linux ]; then alias ls="ls --color=auto"; alias grep="grep --color=auto"; fi
 
 # A machine that is a window onto our-lady has `ra` (bin/ra; `ra help`).

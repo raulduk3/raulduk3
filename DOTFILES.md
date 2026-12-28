@@ -7,7 +7,7 @@ this file is the manual.
 | --- | --- | --- |
 | `nvim/` | One `init.lua` for Neovim 0.12+: built-in plugin manager, language servers, completion, finding, the journal pages of `note` (`,j`). Six plugins. | `~/.config/nvim` |
 | `vim/` | The same keys for a machine that has only Vim. | `~/.vimrc` |
-| `shell/aliases.sh` | Shortcuts, for bash and zsh. | read from the shell's rc file |
+| `shell/aliases.sh` | Shortcuts, for bash and zsh. `dots` pulls the newest dotfiles on this machine and the other one. | read from the shell's rc file |
 | `tmux/tmux.conf` | tmux: no mouse, long history, copy to the clipboard of the computer in front of you (OSC 52). | `~/.tmux.conf` |
 | `bin/ra` | A terminal on our-lady: a new tmux session each time. `ra help`. | `~/.local/bin/ra` |
 | `ssh/config.example` | The two host names everything else goes through. | copy into `~/.ssh/config` |
